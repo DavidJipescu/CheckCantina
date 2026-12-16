@@ -1,0 +1,150 @@
+:root {
+    --cc-primary: #1b4332;
+    --cc-primary-hover: #143326;
+    --cc-primary-soft: #e6f0eb;
+    --cc-accent: #b45309;
+    --cc-surface: #f6f4ef;
+    --cc-card-bg: #ffffff;
+    --cc-border: #e2ddd3;
+    --cc-text: #1f2937;
+    --cc-radius: 4px;
+}
+
+body {
+    background-color: var(--cc-surface);
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--cc-text);
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.btn-primary {
+    background-color: var(--cc-primary);
+    border-color: var(--cc-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--cc-primary-hover);
+    border-color: var(--cc-primary-hover);
+}
+
+.btn-outline-primary {
+    color: var(--cc-primary);
+    border-color: var(--cc-primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus {
+    background-color: var(--cc-primary);
+    border-color: var(--cc-primary);
+    color: #ffffff;
+}
+
+.text-primary {
+    color: var(--cc-primary) !important;
+}
+
+.bg-primary {
+    background-color: var(--cc-primary) !important;
+}
+
+.navbar-brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--cc-radius);
+    background-color: var(--cc-primary);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+}
+
+.navbar-nav .nav-link {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--cc-radius);
+    color: #374151;
+    border-bottom: 2px solid transparent;
+}
+
+.navbar-nav .nav-link:hover,
+.navbar-nav .nav-link:focus,
+.navbar-nav .nav-link.active {
+    background-color: var(--cc-primary-soft);
+    color: var(--cc-primary);
+    border-bottom-color: var(--cc-primary);
+    font-weight: 600;
+}
+
+.header-panel,
+.cantina-card,
+.coupon-card,
+.menu-category-card,
+.kpi-card,
+.card {
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius);
+    background-color: var(--cc-card-bg);
+}
+
+.btn,
+.form-control,
+.form-select,
+.input-group-text,
+.badge,
+.alert,
+.modal-content {
+    border-radius: var(--cc-radius);
+}
+
+.kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--cc-radius);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+}
+
+.menu-item-unavailable {
+    opacity: 0.55;
+}
+
+.review-item {
+    border-left: 3px solid var(--cc-primary);
+    background-color: #faf9f6;
+    border-radius: var(--cc-radius);
+}
+
+.star-rating {
+    color: var(--cc-accent);
+}
+
+.qr-box {
+    display: inline-block;
+    padding: 16px;
+    background-color: #ffffff;
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius);
+}
+
+.order-summary-bar {
+    background-color: var(--cc-primary-soft);
+    border: 1px solid #c5dbd0;
+    border-radius: var(--cc-radius);
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+.input-validation-error {
+    border-color: #dc3545;
+}

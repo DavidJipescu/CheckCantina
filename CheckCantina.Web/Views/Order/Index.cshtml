@@ -1,0 +1,127 @@
+@model IReadOnlyList<OrderDto>
+@{
+    var isAdmin = User.IsInRole("Admin");
+    ViewData["Title"] = isAdmin ? "Rezervări Porții" : "Rezervările mele";
+}
+
+<section class="header-panel p-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-8">
+            <h1 class="h3 fw-bold mb-1">
+                <i class="bi bi-receipt text-primary me-2"></i>@(isAdmin ? "Gestionare Rezervări Porții" : "Rezervările mele")
+            </h1>
+            <p class="text-muted mb-0">
+                @(isAdmin
+                    ? "Confirmă ridicarea comenzilor la casierie sau anulează rezervările nepreluate pentru a elibera porțiile."
+                    : "Prezintă codul de ridicare la casieria cantinei. Dacă anulezi o rezervare activă, porțiile revin în meniu.")
+            </p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-left me-1"></i> Înapoi la Cantine
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (Model.Count == 0)
+{
+    <div class="card p-5 text-center">
+        <div class="display-6 text-muted mb-3">
+            <i class="bi bi-bag"></i>
+        </div>
+        <h2 class="h5 fw-semibold">Nu există rezervări înregistrate</h2>
+        <p class="text-muted mb-3">
+            Poți rezerva porții direct din pagina meniului oricărei cantine.
+        </p>
+        <div>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                Vezi Cantinele UPB
+            </a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small text-muted">
+                    <tr>
+                        <th>Cod Ridicare</th>
+                        @if (isAdmin)
+                        {
+                            <th>Student</th>
+                        }
+                        <th>Cantină</th>
+                        <th>Preparate</th>
+                        <th class="text-end">Total</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-end">Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        var statusBadge = order.Status switch
+                        {
+                            OrderStatus.Activa => "bg-primary-subtle text-primary border border-primary-subtle",
+                            OrderStatus.Ridicata => "bg-success-subtle text-success border border-success-subtle",
+                            OrderStatus.Anulata => "bg-secondary-subtle text-secondary border",
+                            _ => "bg-light text-dark"
+                        };
+                        var statusLabel = order.Status switch
+                        {
+                            OrderStatus.Activa => "Activă",
+                            OrderStatus.Ridicata => "Ridicată",
+                            OrderStatus.Anulata => "Anulată",
+                            _ => order.Status.ToString()
+                        };
+
+                        <tr>
+                            <td class="font-monospace fw-bold">@order.PickupCode</td>
+                            @if (isAdmin)
+                            {
+                                <td>@order.StudentName</td>
+                            }
+                            <td>
+                                <a asp-controller="Cantina" asp-action="Details" asp-route-id="@order.CantinaId" class="text-decoration-none">
+                                    @order.CantinaName
+                                </a>
+                            </td>
+                            <td class="fw-medium">
+                                @string.Join(", ", order.Items.Select(i => $"{i.Quantity}x {i.MenuItemName}"))
+                            </td>
+                            <td class="text-end fw-semibold text-nowrap">@order.TotalPrice.ToString("0.00", CultureInfo.InvariantCulture) RON</td>
+                            <td class="text-center">
+                                <span class="badge @statusBadge">@statusLabel</span>
+                            </td>
+                            <td class="text-end text-nowrap">
+                                @if (order.Status == OrderStatus.Activa)
+                                {
+                                    if (isAdmin)
+                                    {
+                                        <form asp-controller="Order" asp-action="MarkPickedUp" asp-route-id="@order.Id" method="post" class="d-inline me-1">
+                                            <button type="submit" class="btn btn-sm btn-success" title="Marchează ca ridicată">
+                                                <i class="bi bi-check2-circle me-1"></i>Ridicată
+                                            </button>
+                                        </form>
+                                    }
+                                    <form asp-controller="Order" asp-action="Cancel" asp-route-id="@order.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Anulează și readuce porțiile în stoc">
+                                            <i class="bi bi-x-circle me-1"></i>Anulează
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">@order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,61 @@
+﻿@model List<UserRecord>
+
+@{
+    ViewData["Title"] = "Users";
+}
+<h1>@ViewData["Title"]</h1>
+
+<!--Adaugam modala cu un buton care va deschide formularul-->
+<a class="waves-effect waves-light btn modal-trigger" href="#modalAddUser">Add User</a>
+<div id="modalAddUser" class="modal">
+    <!-- Aici declaram view-ul partial initializat cu un obiect nou de tip UserAddRecord-->
+    <partial name="AddUser" model="new UserAddRecord()"/>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+        <tr>
+            <th>Id</th>
+            <th>First name</th>
+            <th>Last name</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var user in Model)
+        {
+            <tr>
+                <td>
+                    @user.Id
+                </td>
+                <td>
+                    @user.FirstName
+                </td>
+                <td>
+                    @user.LastName
+                </td>
+                <td>
+                    @user.Email
+                </td>
+                <td>
+                    <div class="d-flex flex-row gap-2">
+                    <!-- Similar, adaugam si modala pentru actualizare, atentie la ID-ul componentei care asigura legatura intre buton si modala, acesta trebuie sa fie unic-->
+                    <a class="waves-effect waves-light btn modal-trigger" href="#modalUpdateUser{@user.Id}">Update User</a>
+                    <div id="modalUpdateUser{@user.Id}" class="modal">
+                        <partial name="UpdateUser" model="new UserUpdateRecord(user)"/>
+                    </div>
+                    <!-- Pentru stergere nu mai cream un view partial, doar il declaram aici pentru cea este initializat doar cu ID-ul intrari care trebuie stearsa-->
+                    @using (Html.BeginForm("DeleteUser", "User", new { id = user.Id }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn red waves-effect waves-light">Delete</button>
+                    }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

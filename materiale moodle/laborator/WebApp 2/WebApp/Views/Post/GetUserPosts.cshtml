@@ -1,0 +1,42 @@
+﻿@using System.Globalization
+@model PagedResponse<PostRecord>
+
+@{
+    ViewData["Title"] = "User posts";
+}
+<h1>@ViewData["Title"]</h1>
+    
+<!-- Definim modala de adăugare-->
+<a class="waves-effect waves-light btn modal-trigger" href="#modalAddPost">Add post</a>
+<div id="modalAddPost" class="modal">
+    <!-- Pentru view-ul partial putem folosi id-ul de utilizator din ViewBag-->
+    <partial name="AddPost" model="new PostAddRecord { UserId = ViewBag.UserId}"/>
+</div>
+
+<div class="card p-3">
+    <ul class="pagination">
+        @for (var pageNumber = 1; pageNumber <= Math.Ceiling((double) Model.TotalCount / Model.PageSize); pageNumber++)
+        {
+            <li class="@(pageNumber == Model.Page ? "active" : "waves-effect")">
+                @{
+                    var number = pageNumber;
+                }
+                <a asp-controller="Post"
+                   asp-action="GetUserPosts"
+                   asp-route-userId=@ViewBag.UserId
+                   asp-route-page=@number
+                   asp-route-pageSize=@Model.PageSize>
+                    @number
+                </a>
+            </li>
+        }
+    </ul>
+
+    @foreach (var post in Model.Data)
+    {
+        <div class="card">
+            <h5>@post.Title - @post.CreatedAt.ToString("yyyy-MMMM-dd HH:mm:ss", CultureInfo.InvariantCulture)</h5>
+            <text>@post.Description</text>
+        </div>
+    }
+</div>

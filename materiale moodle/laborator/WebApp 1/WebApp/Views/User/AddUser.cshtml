@@ -1,0 +1,42 @@
+﻿@model UserAddRecord
+
+<!--Declaram un formular care va folosi endpointul AddUser din UserController cu methoda Post-->
+@using (Html.BeginForm("AddUser", "User", FormMethod.Post, new { @class = "modal-form" }))
+{
+    <!-- Formularul va fi intr-o modal, adica o componenta de tip dialog-->
+    <div class="modal-content">
+        <!-- Adaugam si verificarea de AntiForgery-->
+        @Html.AntiForgeryToken()
+
+        <h4>Add User</h4>
+
+        <!-- Facem cate un camp pentru fiecare proprietate din UserAddRecord-->
+        <div class="form-group">
+            <!-- Adaugam un label-->
+            @Html.LabelFor(m => m.FirstName)
+            <!-- Legam valoare dintr-un textbox cu o proprietate-->
+            @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control" })
+            <!-- Adaugam validarea pentru acest camp-->
+            @Html.ValidationMessageFor(m => m.FirstName, "This field is required", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.LastName)
+            @Html.TextBoxFor(m => m.LastName, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Email)
+            @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email" })
+            @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <!-- Declaram butonul de tip submit care sa trimita datele catre server-->
+        <button type="submit" class="waves-effect waves-green btn">Add</button>
+        <!-- Adaugam si un buton de anulare-->
+        <button type="button" class="modal-close waves-effect waves-grey btn-flat">Cancel</button>
+    </div>
+}

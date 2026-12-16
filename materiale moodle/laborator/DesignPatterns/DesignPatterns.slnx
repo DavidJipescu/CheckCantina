@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BuilderPattern/BuilderPattern.csproj" />
+  <Project Path="FactoryPattern/FactoryPattern.csproj" />
+  <Project Path="LifetimeTests/LifetimeTests.csproj" />
+  <Project Path="ObservablePattern/ObservablePattern.csproj" />
+</Solution>

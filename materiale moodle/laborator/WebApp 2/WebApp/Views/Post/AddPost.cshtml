@@ -1,0 +1,28 @@
+﻿@model PostAddRecord
+
+@using (Html.BeginForm("AddPost", "Post", FormMethod.Post, new { @class = "modal-form" }))
+{
+    <div class="modal-content">
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(e => e.UserId)
+
+        <h4>Add Post</h4>
+        
+        <div class="form-group">
+            @Html.LabelFor(m => m.Title)
+            @Html.TextBoxFor(m => m.Title, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Description)
+            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows="6" })
+            @Html.ValidationMessageFor(m => m.Description, "", new { @class = "text-danger" })
+        </div>
+    </div>
+
+    <div class="modal-footer">
+        <button type="submit" class="waves-effect waves-green btn">Add</button>
+        <button type="button" class="modal-close waves-effect waves-grey btn-flat">Cancel</button>
+    </div>
+}

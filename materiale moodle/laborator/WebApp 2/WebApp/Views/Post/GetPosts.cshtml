@@ -1,0 +1,35 @@
+﻿@model PagedResponse<PostRecord>
+
+@{
+    ViewData["Title"] = "Posts";
+}
+<h1>@ViewData["Title"]</h1>
+
+<div class="card p-3">
+    <ul class="pagination">
+        <!-- Definim aici un meniu ca să navigăm prin lista de pagini-->
+        @for (var pageNumber = 1; pageNumber <= Math.Ceiling((double) Model.TotalCount / Model.PageSize); pageNumber++)
+        {
+            <li class="@(pageNumber == Model.Page ? "active" : "waves-effect")">
+                @{
+                    var number = pageNumber;
+                }
+                <!-- Fiecare index afișat va duce la pagina GetPosts cu parametri setați aici-->
+                <a asp-controller="Post"
+                   asp-action="GetPosts"
+                   asp-route-page=@number
+                   asp-route-pageSize=@Model.PageSize>
+                    @number
+                </a>
+            </li>
+        }
+    </ul>
+    
+    @foreach (var post in Model.Data)
+    {
+        <div class="card p-3">
+            <h5>@post.Title - @post.Author</h5>
+            <text>@post.Description</text>
+        </div>
+    }
+</div>

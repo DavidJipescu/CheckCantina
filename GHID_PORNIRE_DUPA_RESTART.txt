@@ -1,0 +1,64 @@
+========================================================================
+CHECKCANTINA - GHID COMPLET DE PORNIRE DUPA RESTART LA LAPTOP
+========================================================================
+
+1. PORNESTE DOCKER DESKTOP
+------------------------------------------------------------------------
+- Deschide aplicatia "Docker Desktop" din Start Menu.
+- Asteapta 15-30 de secunde pana cand in coltul din stanga-jos apare
+  "Engine running" (cu verde).
+
+
+2. PORNESTE APLICATIA (SITE + BAZA DE DATE POSTGRESQL)
+------------------------------------------------------------------------
+- Deschide Windows PowerShell (sau Terminal).
+- Ruleaza pe rand urmatoarele 2 comenzi:
+
+    cd "D:\Scoala\proiect is2\CheckCantina"
+    docker compose up -d
+
+- Asteapta cateva secunde pana se pornesc cele doua containere:
+  checkcantina-db si checkcantina-web.
+- Deschide browserul pe laptop si intra la:
+
+    http://localhost:8080
+
+
+3. (OPTIONAL) DACA VREI SA INTRE ORICINE DE PE TELEFON / ALTA RETEA
+------------------------------------------------------------------------
+- Intr-un PowerShell nou (sau in acelasi, dupa pasul 2), ruleaza:
+
+    cloudflared tunnel --url http://localhost:8080
+
+- Daca nu ai instalat inca cloudflared (se face o singura data):
+    winget install --id Cloudflare.cloudflared
+  (Apoi inchizi si redeschizi PowerShell si rulezi comanda de tunel.)
+
+- In terminal va aparea un link public de forma:
+    https://xxxx-xxxx.trycloudflare.com
+- Trimite acel link oricui (merge si de pe date mobile 4G/5G).
+- Lasa fereastra de PowerShell deschisa cat timp vrei sa mearga linkul.
+- Cand termini, apasa Ctrl + C in acea fereastra pentru a inchide linkul.
+
+
+4. CONTURI DEMO DE TEST
+------------------------------------------------------------------------
+- Admin (poate modifica meniul, cantinele, cupoanele, confirma ridicari):
+    Email:  admin@upb.ro
+    Parola: Admin123!
+
+- Student (poate rezerva portii, lasa recenzii pe 4 categorii, vede cupoane):
+    Email:  andrei.popescu@stud.upb.ro
+    Parola: Student123!
+
+(Sau iti poti crea cont nou din pagina Register cu email @stud.upb.ro / @upb.ro.)
+
+
+5. CUM OPRESTI APLICATIA
+------------------------------------------------------------------------
+- Din folderul "D:\Scoala\proiect is2\CheckCantina":
+
+    docker compose down
+
+  (Datele din baza de date raman salvate in volumul Docker pgdata.)
+========================================================================

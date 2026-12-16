@@ -1,0 +1,577 @@
+@model CantinaDetailsViewModel
+@{
+    var cantina = Model.Cantina;
+    ViewData["Title"] = cantina.Name;
+    var isAdmin = User.IsInRole("Admin");
+    var totalItems = cantina.MenuGroups.Sum(g => g.Items.Count);
+}
+
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index" class="text-decoration-none">
+                <i class="bi bi-house-door me-1"></i>Cantine UPB
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">@cantina.Name</li>
+    </ol>
+</nav>
+
+<section class="card mb-4">
+    <div class="card-body p-4">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-7">
+                <h1 class="h3 fw-bold mb-2">@cantina.Name</h1>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-geo-alt text-primary me-1"></i> @cantina.Location
+                </p>
+                <p class="text-muted mb-3">
+                    <i class="bi bi-clock text-secondary me-1"></i> @cantina.Schedule
+                </p>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-star-fill text-warning me-1"></i>
+                        @(cantina.ReviewCount > 0 ? cantina.AverageRating.ToString("0.0", CultureInfo.InvariantCulture) : "N/A")
+                        / 5 (@cantina.ReviewCount recenzii)
+                    </span>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-list-check text-primary me-1"></i> @totalItems preparate
+                    </span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                        <i class="bi bi-box-seam me-1"></i> @cantina.TotalAvailablePortions porții disponibile
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="bg-light border p-3">
+                    <div class="small fw-semibold mb-2">Medii pe categorii (1–5 stele)</div>
+                    <div class="row g-2 small">
+                        <div class="col-6 d-flex justify-content-between">
+                            <span class="text-muted"><i class="bi bi-egg-fried me-1"></i>Mâncare:</span>
+                            <span class="fw-bold">@(cantina.ReviewCount > 0 ? cantina.AverageFoodRating.ToString("0.0", CultureInfo.InvariantCulture) : "-")</span>
+                        </div>
+                        <div class="col-6 d-flex justify-content-between">
+                            <span class="text-muted"><i class="bi bi-people me-1"></i>Personal:</span>
+                            <span class="fw-bold">@(cantina.ReviewCount > 0 ? cantina.AverageStaffRating.ToString("0.0", CultureInfo.InvariantCulture) : "-")</span>
+                        </div>
+                        <div class="col-6 d-flex justify-content-between">
+                            <span class="text-muted"><i class="bi bi-award me-1"></i>Experiență:</span>
+                            <span class="fw-bold">@(cantina.ReviewCount > 0 ? cantina.AverageExperienceRating.ToString("0.0", CultureInfo.InvariantCulture) : "-")</span>
+                        </div>
+                        <div class="col-6 d-flex justify-content-between">
+                            <span class="text-muted"><i class="bi bi-building me-1"></i>Salon:</span>
+                            <span class="fw-bold">@(cantina.ReviewCount > 0 ? cantina.AverageHallRating.ToString("0.0", CultureInfo.InvariantCulture) : "-")</span>
+                        </div>
+                    </div>
+
+                    @if (isAdmin)
+                    {
+                        <div class="d-flex gap-2 mt-3 pt-2 border-top">
+                            <a asp-controller="Cantina" asp-action="Edit" asp-route-id="@cantina.Id"
+                               class="btn btn-outline-secondary btn-sm flex-grow-1">
+                                <i class="bi bi-pencil me-1"></i> Editează cantina
+                            </a>
+                            <button type="button"
+                                    class="btn btn-outline-danger btn-sm"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteCantinaModal"
+                                    data-cantina-id="@cantina.Id"
+                                    data-cantina-name="@cantina.Name">
+                                <i class="bi bi-trash me-1"></i> Șterge
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="mb-4" id="menu-section">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold mb-0">
+                    <i class="bi bi-journal-text text-primary me-2"></i>Meniul Zilei
+                </h2>
+                @if (!isAdmin)
+                {
+                    <span class="text-muted small"><i class="bi bi-bag-check me-1"></i>Selectează porțiile dorite și confirmă o singură rezervare</span>
+                }
+            </div>
+
+            @if (!isAdmin)
+            {
+                @:<form action="/Order/Create" method="post">
+                <input type="hidden" name="CantinaId" value="@cantina.Id" />
+                @Html.AntiForgeryToken()
+            }
+            @{ var itemIndex = 0; }
+
+            @foreach (var group in cantina.MenuGroups)
+            {
+                <div class="card menu-category-card mb-3">
+                    <div class="card-header bg-white py-2 d-flex justify-content-between align-items-center">
+                        <div class="fw-bold d-flex align-items-center gap-2">
+                            <i class="bi @group.IconClass text-primary"></i>
+                            <span>@group.CategoryDisplayName</span>
+                        </div>
+                        <span class="badge bg-primary-subtle text-primary">
+                            @group.Items.Count preparate
+                        </span>
+                    </div>
+
+                    @if (group.Items.Count == 0)
+                    {
+                        <div class="card-body text-muted small py-3">
+                            Nu există preparate înregistrate în această categorie momentan.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light small text-muted">
+                                    <tr>
+                                        <th>Preparat</th>
+                                        <th class="text-center">Porții disponibile</th>
+                                        <th class="text-end">Preț</th>
+                                        @if (isAdmin)
+                                        {
+                                            <th class="text-end">Acțiuni Admin</th>
+                                        }
+                                        else
+                                        {
+                                            <th class="text-end">Rezervă</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in group.Items)
+                                    {
+                                        var priceInvariant = item.Price.ToString("0.00", CultureInfo.InvariantCulture);
+                                        var availableNow = item.IsAvailable && item.AvailablePortions > 0;
+                                        <tr class="@(availableNow ? string.Empty : "menu-item-unavailable")">
+                                            <td class="fw-medium">@item.Name</td>
+                                            <td class="text-center">
+                                                @if (availableNow)
+                                                {
+                                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                        @item.AvailablePortions porții
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary-subtle text-secondary border">
+                                                        0 porții (Epuizat)
+                                                    </span>
+                                                }
+                                            </td>
+                                            <td class="text-end fw-semibold text-nowrap">@priceInvariant RON</td>
+                                            @if (isAdmin)
+                                            {
+                                                <td class="text-end text-nowrap">
+                                                    <form asp-controller="Menu" asp-action="ToggleAvailability" asp-route-id="@item.Id"
+                                                          method="post" class="d-inline">
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-secondary me-1"
+                                                                title="Comută disponibilitatea">
+                                                            <i class="bi @(item.IsAvailable ? "bi-toggle-on text-success" : "bi-toggle-off")"></i>
+                                                        </button>
+                                                    </form>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-secondary me-1"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#editMenuItemModal"
+                                                            data-item-id="@item.Id"
+                                                            data-cantina-id="@item.CantinaId"
+                                                            data-item-name="@item.Name"
+                                                            data-item-category="@((int)item.Category)"
+                                                            data-item-price="@priceInvariant"
+                                                            data-item-portions="@item.AvailablePortions"
+                                                            data-item-available="@item.IsAvailable.ToString().ToLowerInvariant()"
+                                                            title="Editează preparat">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </button>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#deleteMenuItemModal"
+                                                            data-item-id="@item.Id"
+                                                            data-item-name="@item.Name"
+                                                            title="Șterge preparat">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </td>
+                                            }
+                                            else
+                                            {
+                                                <td class="text-end text-nowrap">
+                                                    @if (availableNow)
+                                                    {
+                                                        var maxQty = Math.Min(5, item.AvailablePortions);
+                                                        <input type="hidden" name="Items[@itemIndex].MenuItemId" value="@item.Id" />
+                                                        <select name="Items[@itemIndex].Quantity"
+                                                                data-price="@priceInvariant"
+                                                                class="form-select form-select-sm d-inline-block order-qty-select"
+                                                                style="width: 72px;"
+                                                                aria-label="Număr porții @item.Name">
+                                                            <option value="0">0</option>
+                                                            @for (var q = 1; q <= maxQty; q++)
+                                                            {
+                                                                <option value="@q">@q</option>
+                                                            }
+                                                        </select>
+                                                        itemIndex++;
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="text-muted small">Indisponibil</span>
+                                                    }
+                                                </td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (!isAdmin)
+            {
+                <div class="order-summary-bar p-3 mt-3 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2">
+                    <div>
+                        <span class="small text-muted">Total estimat (<strong id="liveOrderCount">0</strong> porții):</span>
+                        <span class="fs-5 fw-bold text-primary ms-1"><span id="liveOrderTotal">0.00</span> RON</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-bag-check me-1"></i> Confirmă Rezervarea
+                    </button>
+                </div>
+                @:</form>
+            }
+        </div>
+
+        <div class="card" id="reviews-section">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0">
+                    <i class="bi bi-chat-square-text text-primary me-2"></i>Recenzii Studenți
+                </h2>
+                <span class="badge bg-light text-dark border">@cantina.ReviewCount recenzii</span>
+            </div>
+            <div class="card-body p-4">
+                @if (cantina.Reviews.Count == 0)
+                {
+                    <p class="text-muted mb-0">
+                        Această cantină nu are încă recenzii. Fii primul student care lasă o părere.
+                    </p>
+                }
+                else
+                {
+                    <div class="d-flex flex-column gap-3">
+                        @foreach (var review in cantina.Reviews)
+                        {
+                            <div class="review-item p-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold">@review.AuthorName</span>
+                                    <small class="text-muted">
+                                        @review.CreatedAtUtc.ToString("dd MMM yyyy, HH:mm", CultureInfo.InvariantCulture) UTC
+                                    </small>
+                                </div>
+                                <div class="d-flex flex-wrap gap-3 small mb-2">
+                                    <span><i class="bi bi-egg-fried text-muted me-1"></i>Mâncare: <strong>@review.FoodRating/5</strong></span>
+                                    <span><i class="bi bi-people text-muted me-1"></i>Personal: <strong>@review.StaffRating/5</strong></span>
+                                    <span><i class="bi bi-award text-muted me-1"></i>Experiență: <strong>@review.ExperienceRating/5</strong></span>
+                                    <span><i class="bi bi-building text-muted me-1"></i>Salon: <strong>@review.HallRating/5</strong></span>
+                                    <span class="star-rating fw-bold">
+                                        <i class="bi bi-star-fill me-1"></i>@review.OverallRating.ToString("0.0", CultureInfo.InvariantCulture)/5
+                                    </span>
+                                </div>
+                                <p class="mb-0 text-secondary">@review.Comment</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        @if (isAdmin)
+        {
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h3 class="h5 fw-bold mb-0">
+                        <i class="bi bi-plus-circle text-success me-2"></i>Adaugă Preparat Nou
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-controller="Menu" asp-action="Create" method="post">
+                        <input type="hidden" asp-for="NewMenuItem.CantinaId" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewMenuItem.Name" class="form-label fw-semibold"></label>
+                            <input asp-for="NewMenuItem.Name" class="form-control" placeholder="ex: Ciorbă de burtă" />
+                            <span asp-validation-for="NewMenuItem.Name" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewMenuItem.Category" class="form-label fw-semibold"></label>
+                            <select asp-for="NewMenuItem.Category"
+                                    asp-items="Html.GetEnumSelectList<MenuCategory>()"
+                                    class="form-select"></select>
+                            <span asp-validation-for="NewMenuItem.Category" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label asp-for="NewMenuItem.Price" class="form-label fw-semibold"></label>
+                                <input asp-for="NewMenuItem.Price" type="number" step="0.01" min="0.50" max="500" class="form-control" />
+                                <span asp-validation-for="NewMenuItem.Price" class="text-danger small"></span>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="NewMenuItem.AvailablePortions" class="form-label fw-semibold"></label>
+                                <input asp-for="NewMenuItem.AvailablePortions" type="number" min="0" max="1000" class="form-control" />
+                                <span asp-validation-for="NewMenuItem.AvailablePortions" class="text-danger small"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input asp-for="NewMenuItem.IsAvailable" class="form-check-input" />
+                            <label asp-for="NewMenuItem.IsAvailable" class="form-check-label"></label>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-plus-lg me-1"></i> Adaugă în Meniu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+
+        @if (!isAdmin)
+        {
+            <div class="card">
+                <div class="card-header bg-white py-3">
+                    <h3 class="h5 fw-bold mb-0">
+                        <i class="bi bi-star text-warning me-2"></i>Lasă o Recenzie
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-controller="Cantina" asp-action="AddReview" method="post">
+                        <input type="hidden" asp-for="NewReview.CantinaId" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewReview.AuthorName" class="form-label fw-semibold"></label>
+                            <input asp-for="NewReview.AuthorName" class="form-control" placeholder="ex: Mihai P. (ACS)" />
+                            <span asp-validation-for="NewReview.AuthorName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label asp-for="NewReview.FoodRating" class="form-label fw-semibold small"></label>
+                                <select asp-for="NewReview.FoodRating" class="form-select form-select-sm">
+                                    <option value="5">5 stele</option>
+                                    <option value="4">4 stele</option>
+                                    <option value="3">3 stele</option>
+                                    <option value="2">2 stele</option>
+                                    <option value="1">1 stea</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="NewReview.StaffRating" class="form-label fw-semibold small"></label>
+                                <select asp-for="NewReview.StaffRating" class="form-select form-select-sm">
+                                    <option value="5">5 stele</option>
+                                    <option value="4">4 stele</option>
+                                    <option value="3">3 stele</option>
+                                    <option value="2">2 stele</option>
+                                    <option value="1">1 stea</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="NewReview.ExperienceRating" class="form-label fw-semibold small"></label>
+                                <select asp-for="NewReview.ExperienceRating" class="form-select form-select-sm">
+                                    <option value="5">5 stele</option>
+                                    <option value="4">4 stele</option>
+                                    <option value="3">3 stele</option>
+                                    <option value="2">2 stele</option>
+                                    <option value="1">1 stea</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label asp-for="NewReview.HallRating" class="form-label fw-semibold small"></label>
+                                <select asp-for="NewReview.HallRating" class="form-select form-select-sm">
+                                    <option value="5">5 stele</option>
+                                    <option value="4">4 stele</option>
+                                    <option value="3">3 stele</option>
+                                    <option value="2">2 stele</option>
+                                    <option value="1">1 stea</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="NewReview.Comment" class="form-label fw-semibold"></label>
+                            <textarea asp-for="NewReview.Comment" rows="3" class="form-control"
+                                      placeholder="Cum a fost mâncarea, personalul și salonul?"></textarea>
+                            <span asp-validation-for="NewReview.Comment" class="text-danger small"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-send me-1"></i> Publică Recenzia
+                        </button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (isAdmin)
+{
+    <div class="modal fade" id="editMenuItemModal" tabindex="-1" aria-labelledby="editMenuItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form asp-controller="Menu" asp-action="Edit" method="post">
+                    <div class="modal-header">
+                        <h5 class="modal-title fw-bold" id="editMenuItemModalLabel">
+                            <i class="bi bi-pencil-square text-primary me-2"></i>Editează Preparat
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editMenuId" name="Id" />
+                        <input type="hidden" id="editMenuCantinaId" name="CantinaId" />
+
+                        <div class="mb-3">
+                            <label for="editMenuName" class="form-label fw-semibold">Denumire preparat</label>
+                            <input type="text" id="editMenuName" name="Name" class="form-control" required minlength="2" maxlength="120" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="editMenuCategory" class="form-label fw-semibold">Categorie</label>
+                            <select id="editMenuCategory" name="Category" class="form-select"
+                                    asp-items="Html.GetEnumSelectList<MenuCategory>()"></select>
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label for="editMenuPrice" class="form-label fw-semibold">Preț (RON)</label>
+                                <input type="number" id="editMenuPrice" name="Price" step="0.01" min="0.50" max="500" class="form-control" required />
+                            </div>
+                            <div class="col-6">
+                                <label for="editMenuPortions" class="form-label fw-semibold">Număr porții</label>
+                                <input type="number" id="editMenuPortions" name="AvailablePortions" min="0" max="1000" class="form-control" required />
+                            </div>
+                        </div>
+
+                        <div class="form-check form-switch">
+                            <input type="checkbox" id="editMenuAvailable" name="IsAvailable" value="true" class="form-check-input" />
+                            <label for="editMenuAvailable" class="form-check-label">Disponibil în meniu</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Anulează</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Salvează modificările
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteMenuItemModal" tabindex="-1" aria-labelledby="deleteMenuItemModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger-subtle text-danger">
+                    <h5 class="modal-title fw-bold" id="deleteMenuItemModalLabel">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Confirmă ștergerea preparatului
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+                </div>
+                <div class="modal-body">
+                    Ești sigur că vrei să elimini preparatul <strong id="deleteMenuItemName"></strong> din meniu?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Anulează</button>
+                    <form id="deleteMenuItemForm" method="post" asp-controller="Menu" asp-action="Delete">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i> Șterge preparat
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="deleteCantinaModal" tabindex="-1" aria-labelledby="deleteCantinaModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger-subtle text-danger">
+                    <h5 class="modal-title fw-bold" id="deleteCantinaModalLabel">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Confirmă ștergerea cantinei
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+                </div>
+                <div class="modal-body">
+                    Ești sigur că vrei să ștergi cantina <strong id="deleteCantinaName"></strong>?
+                    <p class="text-muted small mb-0 mt-2">
+                        Toate preparatele și recenziile asociate vor fi șterse definitiv.
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Anulează</button>
+                    <form id="deleteCantinaForm" method="post" asp-controller="Cantina" asp-action="Delete">
+                        <input type="hidden" id="deleteCantinaId" name="id" />
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash me-1"></i> Șterge definitiv
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@if (TempData["OrderConfirmedCode"] is string confirmedCode)
+{
+    <div class="modal fade" id="orderConfirmedModal" tabindex="-1" aria-labelledby="orderConfirmedModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success-subtle text-success">
+                    <h5 class="modal-title fw-bold" id="orderConfirmedModalLabel">
+                        <i class="bi bi-check-circle me-2"></i>Comanda a fost confirmată
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Închide"></button>
+                </div>
+                <div class="modal-body text-center p-4">
+                    <p class="mb-2">Rezervarea ta a fost înregistrată cu succes.</p>
+                    <div class="small text-muted mb-1">Cod de ridicare</div>
+                    <div class="fs-4 fw-bold font-monospace bg-light border py-2 px-3 d-inline-block mb-3">
+                        @confirmedCode
+                    </div>
+                    <p class="small text-muted mb-0">Prezintă acest cod la casieria cantinei.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Rămâi aici</button>
+                    <a asp-controller="Order" asp-action="Index" class="btn btn-primary">
+                        <i class="bi bi-receipt me-1"></i> Către Rezervările mele
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

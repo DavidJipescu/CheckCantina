@@ -1,0 +1,61 @@
+@model RegisterDto
+@{
+    ViewData["Title"] = "Înregistrare Student UPB";
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card">
+            <div class="card-header bg-white py-3">
+                <h1 class="h4 fw-bold mb-0">
+                    <i class="bi bi-person-plus text-primary me-2"></i>Creare Cont Student UPB
+                </h1>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small mb-3">
+                    Folosește adresa ta de email de la Politehnica (<code>@@stud.upb.ro</code> sau <code>@@upb.ro</code>).
+                </p>
+
+                <form asp-controller="Account" asp-action="Register" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="FullName" class="form-label fw-semibold"></label>
+                        <input asp-for="FullName" class="form-control" placeholder="ex: Maria Ionescu" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"></label>
+                        <input asp-for="Email" class="form-control" placeholder="maria.ionescu@stud.upb.ro" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label fw-semibold"></label>
+                        <input asp-for="Password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label fw-semibold"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="bi bi-check-lg me-1"></i> Creează cont
+                    </button>
+                </form>
+
+                <div class="text-center small">
+                    Ai deja cont? <a asp-controller="Account" asp-action="Login">Autentifică-te</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

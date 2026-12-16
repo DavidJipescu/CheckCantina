@@ -1,0 +1,17 @@
+﻿services:
+  webapp-db:
+    image: postgres:18.3-alpine
+    environment:
+      POSTGRES_USER: "webapp"
+      POSTGRES_PASSWORD: "webapp"
+      POSTGRES_DB: "webapp"
+    ports:
+      - "15432:5432"
+    volumes:
+      - ./database:/var/lib/postgresql
+  webapp-service:
+    image: mobylab/webapp:0.0.2
+    environment:
+      ConnectionStrings__WebAppDatabase: "Host=webapp-db;Port=5432;Database=webapp;Username=webapp;Password=webapp"
+    ports:
+      - "8080:8080"
